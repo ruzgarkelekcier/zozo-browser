@@ -1,0 +1,37 @@
+name: Zozo Windows Setup üret
+
+# Depoya kod gönderildiğinde veya elle çalıştırıldığında tetiklenir
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest   # Gerçek Windows sunucusu (internet erişimli)
+
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bağımlılıkları yükle
+        run: npm install
+
+      - name: Windows Setup.exe üret
+        run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Derlenen kurulum dosyalarını indirilebilir hale getir
+      - name: Kurulum dosyalarını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zozo-Windows-Setup
+          path: |
+            release/*.exe
+          if-no-files-found: error
